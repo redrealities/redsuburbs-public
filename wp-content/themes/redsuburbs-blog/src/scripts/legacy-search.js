@@ -30,6 +30,7 @@
     function renderItemsList(items) {
       const list = resultsArea;
       list.innerHTML = '';
+      list.classList.remove('SuburbSearch__results--empty');
       items.forEach(s => {
         const item = document.createElement('button');
         item.classList.add('SuburbSearch__result');
@@ -63,9 +64,27 @@
       list.classList.toggle('SuburbSearch__results--visible', list.children.length > 0);
     }
 
+    function renderNoResults(query) {
+      resultsArea.innerHTML = '';
+      const box = document.createElement('div');
+      box.className = 'SuburbSearch__no-results';
+      box.setAttribute('role', 'status');
+      const title = document.createElement('strong');
+      title.textContent = `No results for â${query.trim()}â`;
+      const hint = document.createElement('p');
+      hint.textContent = 'Try a suburb, postcode or council, e.g. Parramatta or 2150. Street addresses canât be searched.';
+      box.append(title, hint);
+      resultsArea.appendChild(box);
+      resultsArea.classList.add('SuburbSearch__results--visible', 'SuburbSearch__results--empty');
+    }
+
     searchInput.addEventListener('input', function(e) {
       const items = filterItems(e.target.value);
       // console.log(items);
+      if(e.target.value.trim() && items.length === 0) {
+        renderNoResults(e.target.value);
+        return;
+      }
       renderItemsList(items);
     });
 
@@ -79,6 +98,10 @@
       e.preventDefault();
       const query = searchInput.value;
       const items = filterItems(query);
+      if(items.length === 0 && query.trim()) {
+        renderNoResults(query);
+        return;
+      }
       if(items.length > 0) {
         const s = items[0];
         let url = '';

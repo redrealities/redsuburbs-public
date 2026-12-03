@@ -23,8 +23,14 @@ class MapView {
     }).addTo(map);
 
     this.map = map;
+    this.highlightedLayer = null;
+    // No hover while shapes load or layers swap (main.js turns it back on when done):
+    // a hidden or replaced shape never gets a mouseout, so its border would stick.
+    this.busy = true;
+    map.on('movestart zoomstart', () => this.setBusy(true));
+    map.on('mouseout', () => this.clearHighlight());
     this.quickView = new QuickView(lens);
-    this.mapLegend = new MapLegend();
+    this.mapLegend = new MapLegend(this, lens);
     this.layerSwitch = new LayerSwitch(layer, lens);
   }
 
@@ -84,6 +90,14 @@ class MapView {
   highlightLayer(layer) {
     const suburb = layer.feature;
 
+    // Only one shape is highlighted at a time. mouseout isn't reliable (it's lost when
+    // bringToFront() moves the shape, or when a layer is hidden or loads in under the
+    // pointer), so clear the previous highlight here instead of waiting for it.
+    if(this.highlightedLayer && this.highlightedLayer !== layer) {
+      this.unhighlightLayer(this.highlightedLayer);
+    }
+    this.highlightedLayer = layer;
+
     layer.setStyle({
       stroke: true,
       //color: 'rgb(232, 73, 23)',
@@ -100,7 +114,7 @@ class MapView {
   mouseClickHandler(event) {
     if(Util.isMobileWidth()) {
       if(!event.layer.options.stroke) {
-        this.highlightLayer(event.layer);
+        if(!this.busy) this.highlightLayer(event.layer);
         return;
       }
     }
@@ -116,18 +130,30 @@ class MapView {
   }
 
   mouseOverHandler(event, highlight = true) {
-    if(Util.isMobileWidth()) return;
+    if(Util.isMobileWidth() || this.busy) return;
     if(highlight) this.highlightLayer(event.layer);
   }
 
   mouseOutHandler(event) {
-    const layer = event.layer;
-    const suburb = event.layer.feature;
+    this.unhighlightLayer(event.layer);
+  }
+
+  unhighlightLayer(layer) {
+    if(this.highlightedLayer === layer) this.highlightedLayer = null;
     this.quickView.hide();
 
-    if(suburb.properties.name === this.selectedSuburb) return;
+    if(layer.feature.properties.name === this.selectedSuburb) return;
     layer.setStyle({
       stroke: false
     });
+  }
+
+  clearHighlight() {
+    if(this.highlightedLayer) this.unhighlightLayer(this.highlightedLayer);
+  }
+
+  setBusy(busy) {
+    this.busy = busy;
+    if(busy) this.clearHighlight();
   }
 }

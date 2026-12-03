@@ -484,14 +484,12 @@ body[data-hash="#embed"] .Sidebar__container {
   position: absolute;
   top: 0; left: 0;
   z-index: 1000;
-
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
   width: 100%;
   max-width: 280px;
   padding: 10px;
-
   pointer-events: none;
 }
 
@@ -595,6 +593,55 @@ body[data-hash="#embed"] .Sidebar__container {
 
 .SuburbSearch__result:not(:last-child) {
   border-bottom: 1px solid #ccc;
+}
+
+.SuburbSearch__no-results {
+  padding: 12px 15px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #111;
+}
+
+.SuburbSearch__no-results strong {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.SuburbSearch__no-results p {
+  margin: 0;
+  color: #555;
+}
+
+/* the sidebar list has a fixed 12.5-row height; shrink it for the message */
+.Sidebar__search .SuburbSearch__results--empty {
+  height: auto;
+}
+
+.SuburbSearch__hint {
+  display: none;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 5px 0 0;
+  padding: 10px 15px;
+  border-radius: 2px;
+  box-shadow: 0 1px 5px rgb(0 0 0 / 65%);
+  background-color: white;
+  color: #555;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* show only while the box is focused and empty, and no results are open */
+.SuburbSearch:has(.SuburbSearch__search:focus:placeholder-shown) .SuburbSearch__hint {
+  display: block;
+}
+
+.SuburbSearch:has(.SuburbSearch__results--visible) .SuburbSearch__hint {
+  display: none;
+}
+
+.Sidebar__search .SuburbSearch__hint {
+  box-shadow: none;
 }
 
 @media (max-width: 768px) {

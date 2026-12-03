@@ -1,82 +1,20 @@
 
-/* === File: legacy-common.js === */
+/* === File: landing-prime.js === */
 (function() {
- if(document.location.hash !== '') document.body.setAttribute('data-hash', document.location.hash);
-})();
-
-/* === File: legacy-feedback-form.js === */
-(function() {
-  const form = document.querySelector('.feedback-form');
-  if(form === null) return;
-  const featureField = form.querySelector('input[name="Feature"]');
-
   serverless_mailer.setup({
     apiUrl: 'https://gblslv2ixl5amw6z2bexp3mjcq0hnahs.lambda-url.us-east-1.on.aws/'
   });
-
-  const closeBtns = document.querySelectorAll('.feedback-form__close-btn');
-  closeBtns.forEach(btn => btn.addEventListener('click', () => form.classList.remove('feedback-form--visible')));
-
-  const submitBtn = form.querySelector('button[type="submit"]');
-  submitBtn.addEventListener('click', () => form.classList.remove('feedback-form--visible'));
-
-  serverless_mailer.handleForm(
-    form,
-    'RedSuburbs feedback popup',
-    () => {
-      form.classList.remove('feedback-form--visible');
-      alert('Thanks for your feedback!');
-    },
-    error => alert(`Error submitting feedback: ${error}`)
-  );
-
-  function askFeedback(feature) {
-    const placeholders = form.querySelectorAll('.feedback-form__placeholder');
-    placeholders.forEach(el => el.dataset.value = feature);
-    featureField.value = feature;
-    form.classList.add('feedback-form--visible');
-    localStorage.setItem('last-feedback-asked', new Date());
-  }
-  window.askFeedback = askFeedback;
-
-  // askFeedback('Suburb Profile');
-
-  // User feedback conditions
-  // User has been using website for at least 24 hours
-  if(localStorage.getItem('first_visit') !== null) {
-    const first_visit = new Date(localStorage.getItem('first_visit'));
-    const now = new Date();
-    const daysSinceFirstVisit = Math.floor((now - first_visit) / (1000 * 60 * 60 * 24));
-    if(daysSinceFirstVisit < 1) return;
-  } else {
-    localStorage.setItem('first_visit', new Date());
-    return;
-  }
-  // User feedback wasn't asked for at least 60 days
-  if(localStorage.getItem('last-feedback-asked') !== null) {
-    const lastAsked = new Date(localStorage.getItem('last-feedback-asked'));
-    const now = new Date();
-    const daysSinceLastAsked = (now - lastAsked) / (1000 * 60 * 60 * 24);
-    if(daysSinceLastAsked < 60) return;
-  }
-
-  let asked = false;
-  const featureName = 'feedbackFeatureName' in window ? window.feedbackFeatureName : 'Red Suburbs';
-
-  // Asking after usage for 15 minutes
-  setTimeout(() => {
-    if(asked) return;
-    asked = true;
-    askFeedback(featureName);
-  }, 15*1000);
-  // Or after scrolled to the bottom of the page
-  window.addEventListener('scroll', () => {
-    if(window.scrollY + window.innerHeight < document.body.scrollHeight - 400) return;
-    if(asked) return;
-    asked = true;
-    askFeedback(featureName);
+  const forms = Array.from(document.querySelectorAll('.serverless-submit__box'));
+  forms.forEach(form => {
+    const successEl = form.querySelector('.serverless-submit__success');
+    const errorEl = form.querySelector('.serverless-submit__error');
+    serverless_mailer.handleForm(
+      form,
+      'RedSuburbs landing page message',
+      () => successEl.textContent = 'We\'ll be in touch soon',
+      error => errorEl.textContent = error
+    );
   });
-
 })();
 
 /* === File: legacy-account.js === */
@@ -453,6 +391,11 @@ class RRAccount {
 }
 const rrAccount = new RRAccount();
 
+/* === File: legacy-common.js === */
+(function() {
+ if(document.location.hash !== '') document.body.setAttribute('data-hash', document.location.hash);
+})();
+
 /* === File: legacy-compare.js === */
 (function() {
   // If intity profile page, await full load and report page height to parent iframe
@@ -554,6 +497,82 @@ const rrAccount = new RRAccount();
   }
 })();
 
+/* === File: legacy-feedback-form.js === */
+(function() {
+  const form = document.querySelector('.feedback-form');
+  if(form === null) return;
+  const featureField = form.querySelector('input[name="Feature"]');
+
+  serverless_mailer.setup({
+    apiUrl: 'https://gblslv2ixl5amw6z2bexp3mjcq0hnahs.lambda-url.us-east-1.on.aws/'
+  });
+
+  const closeBtns = document.querySelectorAll('.feedback-form__close-btn');
+  closeBtns.forEach(btn => btn.addEventListener('click', () => form.classList.remove('feedback-form--visible')));
+
+  const submitBtn = form.querySelector('button[type="submit"]');
+  submitBtn.addEventListener('click', () => form.classList.remove('feedback-form--visible'));
+
+  serverless_mailer.handleForm(
+    form,
+    'RedSuburbs feedback popup',
+    () => {
+      form.classList.remove('feedback-form--visible');
+      alert('Thanks for your feedback!');
+    },
+    error => alert(`Error submitting feedback: ${error}`)
+  );
+
+  function askFeedback(feature) {
+    const placeholders = form.querySelectorAll('.feedback-form__placeholder');
+    placeholders.forEach(el => el.dataset.value = feature);
+    featureField.value = feature;
+    form.classList.add('feedback-form--visible');
+    localStorage.setItem('last-feedback-asked', new Date());
+  }
+  window.askFeedback = askFeedback;
+
+  // askFeedback('Suburb Profile');
+
+  // User feedback conditions
+  // User has been using website for at least 24 hours
+  if(localStorage.getItem('first_visit') !== null) {
+    const first_visit = new Date(localStorage.getItem('first_visit'));
+    const now = new Date();
+    const daysSinceFirstVisit = Math.floor((now - first_visit) / (1000 * 60 * 60 * 24));
+    if(daysSinceFirstVisit < 1) return;
+  } else {
+    localStorage.setItem('first_visit', new Date());
+    return;
+  }
+  // User feedback wasn't asked for at least 60 days
+  if(localStorage.getItem('last-feedback-asked') !== null) {
+    const lastAsked = new Date(localStorage.getItem('last-feedback-asked'));
+    const now = new Date();
+    const daysSinceLastAsked = (now - lastAsked) / (1000 * 60 * 60 * 24);
+    if(daysSinceLastAsked < 60) return;
+  }
+
+  let asked = false;
+  const featureName = 'feedbackFeatureName' in window ? window.feedbackFeatureName : 'Red Suburbs';
+
+  // Asking after usage for 45 seconds
+  setTimeout(() => {
+    if(asked) return;
+    asked = true;
+    askFeedback(featureName);
+  }, 45*1000); 
+
+  // Or after scrolled to the bottom of the page
+  window.addEventListener('scroll', () => {
+    if(window.scrollY + window.innerHeight < document.body.scrollHeight - 400) return;
+    if(asked) return;
+    asked = true;
+    askFeedback(featureName);
+  });
+
+})();
+
 /* === File: legacy-map.js === */
 function makeSuburbKey(suburb_name) {
   search_str = suburb_name.toLowerCase();
@@ -627,6 +646,37 @@ function makeSuburbKey(suburb_name) {
       console.log(`Unexpected message:`, e.data);
     }
   });
+})();
+
+/* === File: legacy-page-nav.js === */
+(function() {
+  // find all page nav anchors
+  const anchors = Array.from(document.querySelectorAll('.Page__navigation-anchor'));
+  // find all page nav links
+  const links = Array.from(document.querySelectorAll('.Page__navigation-item'));
+  const scrollHandler = () => {
+    // get current scroll position
+    const scrollPosition = window.scrollY;
+    console.log(scrollPosition);
+    // get current anchor
+    let currentAnchor = null;
+    anchors.forEach(anchor => {
+      if(scrollPosition > anchor.offsetTop - 65) currentAnchor = anchor; // adjusted for header height
+    });
+    if(currentAnchor === null) {
+      links.forEach(link => link.classList.remove('Page__navigation-item--active'));
+    } else {
+      // adjust active class on all all links
+      links.forEach(
+        link => link.classList.toggle('Page__navigation-item--active',
+          link.dataset.target === currentAnchor.id)
+      );
+    }
+  };
+  // track scroll position
+  window.addEventListener('scroll', scrollHandler);
+  window.addEventListener('hashchange', scrollHandler);
+  scrollHandler();
 })();
 
 /* === File: legacy-profile.js === */
@@ -793,6 +843,7 @@ function makeSuburbKey(suburb_name) {
     function renderItemsList(items) {
       const list = resultsArea;
       list.innerHTML = '';
+      list.classList.remove('SuburbSearch__results--empty');
       items.forEach(s => {
         const item = document.createElement('button');
         item.classList.add('SuburbSearch__result');
@@ -826,9 +877,27 @@ function makeSuburbKey(suburb_name) {
       list.classList.toggle('SuburbSearch__results--visible', list.children.length > 0);
     }
 
+    function renderNoResults(query) {
+      resultsArea.innerHTML = '';
+      const box = document.createElement('div');
+      box.className = 'SuburbSearch__no-results';
+      box.setAttribute('role', 'status');
+      const title = document.createElement('strong');
+      title.textContent = `No results for â${query.trim()}â`;
+      const hint = document.createElement('p');
+      hint.textContent = 'Try a suburb, postcode or council, e.g. Parramatta or 2150. Street addresses canât be searched.';
+      box.append(title, hint);
+      resultsArea.appendChild(box);
+      resultsArea.classList.add('SuburbSearch__results--visible', 'SuburbSearch__results--empty');
+    }
+
     searchInput.addEventListener('input', function(e) {
       const items = filterItems(e.target.value);
       // console.log(items);
+      if(e.target.value.trim() && items.length === 0) {
+        renderNoResults(e.target.value);
+        return;
+      }
       renderItemsList(items);
     });
 
@@ -842,6 +911,10 @@ function makeSuburbKey(suburb_name) {
       e.preventDefault();
       const query = searchInput.value;
       const items = filterItems(query);
+      if(items.length === 0 && query.trim()) {
+        renderNoResults(query);
+        return;
+      }
       if(items.length > 0) {
         const s = items[0];
         let url = '';
@@ -865,6 +938,29 @@ function makeSuburbKey(suburb_name) {
       }
     });
   });
+})();
+
+/* === File: legacy-sidebar.js === */
+(function() {
+  const sidebar = document.querySelector('.Sidebar__container');
+  // General visibility
+  const sidebarToggle = document.querySelector('.Sidebar__open-trigger');
+  const sidebarClose = Array.from(document.querySelectorAll('.Sidebar__close-btn, .Sidebar__close-trigger'));
+
+  sidebarToggle.addEventListener('click', () => {
+    sidebar.classList.add('Sidebar__container--active');
+  });
+
+  sidebarClose.forEach(i => i.addEventListener('click', () => {
+    sidebar.classList.remove('Sidebar__container--active');
+  }));
+
+  // Accordion submenu
+  const submenuParents = Array.from(sidebar.querySelectorAll('.Sidebar__submenu-parent'));
+  submenuParents.forEach(i => i.addEventListener('click', e => {
+    e.preventDefault();
+    i.classList.toggle('Sidebar__submenu-parent--active');
+  }));
 })();
 
 /* === File: legacy-suburbs.js === */
@@ -984,76 +1080,4 @@ function makeSuburbKey(suburb_name) {
   sortEl.addEventListener('change', performSearch);
   orderEl.addEventListener('change', performSearch);
   loadMoreEl.addEventListener('click', showMoreResults);
-})();
-
-/* === File: landing-prime.js === */
-(function() {
-  serverless_mailer.setup({
-    apiUrl: 'https://gblslv2ixl5amw6z2bexp3mjcq0hnahs.lambda-url.us-east-1.on.aws/'
-  });
-  const forms = Array.from(document.querySelectorAll('.serverless-submit__box'));
-  forms.forEach(form => {
-    const successEl = form.querySelector('.serverless-submit__success');
-    const errorEl = form.querySelector('.serverless-submit__error');
-    serverless_mailer.handleForm(
-      form,
-      'RedSuburbs landing page message',
-      () => successEl.textContent = 'We\'ll be in touch soon',
-      error => errorEl.textContent = error
-    );
-  });
-})();
-
-/* === File: legacy-page-nav.js === */
-(function() {
-  // find all page nav anchors
-  const anchors = Array.from(document.querySelectorAll('.Page__navigation-anchor'));
-  // find all page nav links
-  const links = Array.from(document.querySelectorAll('.Page__navigation-item'));
-  const scrollHandler = () => {
-    // get current scroll position
-    const scrollPosition = window.scrollY;
-    console.log(scrollPosition);
-    // get current anchor
-    let currentAnchor = null;
-    anchors.forEach(anchor => {
-      if(scrollPosition > anchor.offsetTop - 65) currentAnchor = anchor; // adjusted for header height
-    });
-    if(currentAnchor === null) {
-      links.forEach(link => link.classList.remove('Page__navigation-item--active'));
-    } else {
-      // adjust active class on all all links
-      links.forEach(
-        link => link.classList.toggle('Page__navigation-item--active',
-          link.dataset.target === currentAnchor.id)
-      );
-    }
-  };
-  // track scroll position
-  window.addEventListener('scroll', scrollHandler);
-  window.addEventListener('hashchange', scrollHandler);
-  scrollHandler();
-})();
-
-/* === File: legacy-sidebar.js === */
-(function() {
-  const sidebar = document.querySelector('.Sidebar__container');
-  // General visibility
-  const sidebarToggle = document.querySelector('.Sidebar__open-trigger');
-  const sidebarClose = Array.from(document.querySelectorAll('.Sidebar__close-btn, .Sidebar__close-trigger'));
-
-  sidebarToggle.addEventListener('click', () => {
-    sidebar.classList.add('Sidebar__container--active');
-  });
-
-  sidebarClose.forEach(i => i.addEventListener('click', () => {
-    sidebar.classList.remove('Sidebar__container--active');
-  }));
-
-  // Accordion submenu
-  const submenuParents = Array.from(sidebar.querySelectorAll('.Sidebar__submenu-parent'));
-  submenuParents.forEach(i => i.addEventListener('click', e => {
-    e.preventDefault();
-    i.classList.toggle('Sidebar__submenu-parent--active');
-  }));
 })();

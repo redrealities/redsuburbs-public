@@ -56,33 +56,41 @@
     </div>
   </div>
 
-  <div class="Legend" id="legend">
-    <button class="Legend__open-btn">?</button>
-    <div class="Legend__content Legend__el--hidden">
-      <h4 class="Legend__title">Legend</h4>
-      <div class="Legend__ranks">
-        <div class="Legend__rank Legend__rank--red">High Crime</div>
-        <div class="Legend__rank">Low Crime</div>
+  <div class="Legend Legend--collapsed" id="legend">
+    <div class="Legend__card">
+      <div class="Legend__header">
+        <button class="Legend__toggle-btn" type="button" aria-expanded="false" aria-controls="legend-body">
+          <span class="Legend__title"><span class="Legend__lens-name">Crime level</span><span class="Legend__layer-name"></span></span>
+          <span class="Legend__mini-scale" aria-hidden="true"></span>
+          <svg class="Legend__chevron" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <button class="Legend__info-btn" type="button" aria-expanded="false" aria-controls="legend-body" title="About the Crime Rank and data sources">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+          <span class="Legend__sr-only">About the Crime Rank and data sources</span>
+        </button>
       </div>
 
-      <h5 class="Legend__sub-title">Crime Rank</h5>
-      <p class="Legend__text">Higher number means higher crime levels adjusted for severity in proportion to population.</p>
+      <div class="Legend__body" id="legend-body">
+        <div class="Legend__ends" hidden></div>
+        <div class="Legend__scale"></div>
 
-      <h5 class="Legend__sub-title">Data sources</h5>
-      <p class="Legend__text">Annual 2025 crime data from state police departments, population from the 2021 ABS Census.</p>
-      <ul class="Legend__sources">
-        <li><a href="https://bocsar.nsw.gov.au/" target="_blank" rel="noopener">NSW Bureau of Crime Statistics and Research</a></li>
-        <li><a href="https://www.crimestatistics.vic.gov.au/" target="_blank" rel="noopener">Crime Statistics Agency Victoria</a></li>
-        <li><a href="https://www.police.qld.gov.au/maps-and-statistics" target="_blank" rel="noopener">Queensland Police Service</a></li>
-        <li><a href="https://www.police.sa.gov.au/" target="_blank" rel="noopener">South Australia Police</a></li>
-        <li><a href="https://www.wa.gov.au/organisation/western-australia-police-force/crime-statistics" target="_blank" rel="noopener">Western Australia Police Force</a></li>
-        <li><a href="https://www.police.act.gov.au/" target="_blank" rel="noopener">ACT Policing</a></li>
-        <li><a href="https://www.abs.gov.au/census" target="_blank" rel="noopener">Australian Bureau of Statistics</a>, 2021 Census</li>
-      </ul>
+        <div class="Legend__details">
+          <h5 class="Legend__sub-title">Crime Rank</h5>
+          <p class="Legend__text">Higher number means higher crime levels adjusted for severity in proportion to population.</p>
 
-      <button class="Legend__close-btn">
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-x"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-      </button>
+          <h5 class="Legend__sub-title">Data sources</h5>
+          <p class="Legend__text">Annual 2025 crime data from state police departments, population from the 2021 ABS Census.</p>
+          <ul class="Legend__sources">
+            <li><a href="https://bocsar.nsw.gov.au/" target="_blank" rel="noopener">NSW Bureau of Crime Statistics and Research</a></li>
+            <li><a href="https://www.crimestatistics.vic.gov.au/" target="_blank" rel="noopener">Crime Statistics Agency Victoria</a></li>
+            <li><a href="https://www.police.qld.gov.au/maps-and-statistics" target="_blank" rel="noopener">Queensland Police Service</a></li>
+            <li><a href="https://www.police.sa.gov.au/" target="_blank" rel="noopener">South Australia Police</a></li>
+            <li><a href="https://www.wa.gov.au/organisation/western-australia-police-force/crime-statistics" target="_blank" rel="noopener">Western Australia Police Force</a></li>
+            <li><a href="https://www.police.act.gov.au/" target="_blank" rel="noopener">ACT Policing</a></li>
+            <li><a href="https://www.abs.gov.au/census" target="_blank" rel="noopener">Australian Bureau of Statistics</a>, 2021 Census</li>
+          </ul>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -109,13 +117,13 @@
   </div>
 
   <script src="vendor/tinycolor.js"></script>
-  <script src="js/classes/Util.js?v=1.0.4"></script>
+  <script src="js/classes/Util.js?v=1.0.5"></script>
   <script>const PRO_URL = Util.proUrl;</script>
-  <script src="js/classes/RRAccount.js?v=1.0.4"></script>
-  <script src="js/classes/MapLegend.js?v=1.0.4"></script>
-  <script src="js/classes/LayerSwitch.js?v=1.0.4"></script>
-  <script src="js/classes/MapView.js?v=1.0.4"></script>
-  <script src="js/classes/QuickView.js?v=1.0.4"></script>
-  <script src="js/main.js?v=1.0.4"></script>
+  <script src="js/classes/RRAccount.js?v=1.0.5"></script>
+  <script src="js/classes/MapLegend.js?v=1.0.5"></script>
+  <script src="js/classes/LayerSwitch.js?v=1.0.5"></script>
+  <script src="js/classes/MapView.js?v=1.0.5"></script>
+  <script src="js/classes/QuickView.js?v=1.0.5"></script>
+  <script src="js/main.js?v=1.0.5"></script>
 </body>
 </html>

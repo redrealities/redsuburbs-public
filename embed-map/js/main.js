@@ -40,6 +40,7 @@
 
   const mapView = new MapView([center.lat, center.lng], zoom, layer, lens);
   mapView.selectedSuburb = urlParams.get('suburb');
+  mapView.mapLegend.setLayer(layerForZoom(zoom, layer) || 'states');
 
   async function loadGroupIndex(kind) { // kind = 'groups' | 'lga-groups'
     let response = await fetch(`${dataPath}/${kind}/index.json`);
@@ -79,6 +80,7 @@
 
   // FIXME: Create new DataLoader class and isolate this logic there
   let loadedGroups = [];
+  const loadsInFlight = new Set();
   async function loadGroups() {
     // ==== Identify which groups we need to load
     const currentLayer = layer;
@@ -113,7 +115,7 @@
       console.log(`Groups<${layer.name}> to load: ${groupsToLoad}`);
       loadedGroups = loadedGroups.concat(groupsToLoad);
       // Loading the group
-      (async () => {
+      const load = (async () => {
         const newGroups = [];
         const loadPromises = groupsToLoad.map(async (groupId, i) => {
           const response = await fetch(`${dataPath}${layer.baseUrl}${groupsToLoad[i]}.json`);
@@ -134,8 +136,13 @@
           // lgaGroups = lgaGroups.concat(newGroups);
         }
       })();
+      loadsInFlight.add(load);
+      load.catch(() => {}).finally(() => loadsInFlight.delete(load));
     });
 
+    // Resolve once these and any loads still running from an earlier move are done.
+    // allSettled: a failed group must not keep the map busy.
+    await Promise.allSettled([...loadsInFlight]);
   }
 
   function showMapLayer(layerName) {
@@ -158,20 +165,19 @@
     console.log('setCenter', center);
   }
 
+  // The layer shown for a zoom level: the fixed one from the URL, or AUTO by zoom
+  function layerForZoom(zoom, mapLayer) {
+    if(['states', 'suburbs', 'lgas'].indexOf(mapLayer) !== -1) return mapLayer;
+    if(zoom <= 5) return 'states';
+    const match = dataLayers.find(layer => zoom >= layer.zoom[0] && zoom <= layer.zoom[1]);
+    return match ? match.name : null;
+  }
+
   function showCurrentLayer(zoom, mapLayer) {
-    if(['states', 'suburbs', 'lgas'].indexOf(mapLayer) !== -1) {
-      showMapLayer(mapLayer);
-      return;
-    }
-    // AUTO
-    if(zoom > 5) {
-      return dataLayers.map(layer => {
-        if(zoom < layer.zoom[0] || zoom > layer.zoom[1]) return null;
-        showMapLayer(layer.name);
-      });
-    } else {
-      showMapLayer('states');
-    }
+    const layerName = layerForZoom(zoom, mapLayer);
+    if(layerName === null) return;
+    showMapLayer(layerName);
+    mapView.mapLegend.setLayer(layerName);
   }
 
   function setDynamicUrl() {
@@ -190,29 +196,34 @@
   }
 
   let mapChangeTimeout = null;
+  let mapChangeId = 0;
   function handleMapChange() {
     if(mapView.map === null) return;
     if(mapChangeTimeout !== null) clearTimeout(mapChangeTimeout);
-    mapChangeTimeout = setTimeout(function() {
+    mapChangeTimeout = setTimeout(async function() {
+      const changeId = ++mapChangeId;
       const center = mapView.map.getCenter();
       const bounds = mapView.map.getBounds();
       const zoom = mapView.map.getZoom();
       setBounds(bounds);
       setZoom(zoom);
       setCenter(center);
-      loadGroups();
-      showCurrentLayer(zoom, layer);
       setDynamicUrl();
+      // Keep the current layer on screen until the new one's shapes are drawn.
+      await loadGroups();
+      if(changeId !== mapChangeId) return; // moved again meanwhile: the newer run finishes up
+      showCurrentLayer(zoom, layer);
+      mapView.setBusy(false);
     }, 500);
   }
 
-  handleMapChange();
   mapView.map.on('moveend', () => handleMapChange());
   mapView.map.on('zoomend', () => handleMapChange());
 
   suburbGroupsIndex = await loadGroupIndex('groups');
   lgaGroupsIndex = await loadGroupIndex('lga-groups');
   await renderStatesLayer();
-  showCurrentLayer(zoom, layer);
+  // First load only once the indexes exist (an earlier run could find nothing to load).
+  handleMapChange();
 
 })();

@@ -1,4 +1,45 @@
 
+:root {
+  --primary-red-color: #e84917;
+}
+
+html,
+body {
+  width: 100%; height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: 'Roboto', sans-serif;
+}
+h1, h2, h3, h4, h5, h6 {
+  margin: 0;
+}
+.map { 
+  width: 100%; height: 100%;
+}
+
+.btn {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 35px;
+  padding: 0 10px;
+  background-color: white;
+  border: none;
+  border-radius: 2px;
+  box-shadow: 0 1px 5px rgba(0,0,0, 0.65);
+  font-size: 20px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.info-box {
+  background-color: white;
+  border-radius: 2px;
+  box-shadow: 0 1px 5px rgb(0 0 0 / 65%);
+  padding: 6px;
+  font-size: 12px;
+}
+
 .SuburbQuickView {
   position: fixed;
   top: 10px; right: 10px;
@@ -29,7 +70,15 @@
   margin-bottom: 5px;
 }
 
-.SuburbQuickView__crime-container {
+.SuburbQuickView__line {
+  display: flex;
+  justify-content: space-between;
+}
+
+.SuburbQuickView__stats-container {
+  display: flex;
+  flex-direction: column;
+  row-gap: 5px;
   margin-top: 5px;
 }
 
@@ -82,7 +131,11 @@
     flex-shrink: 0;
   }
 
-  .SuburbQuickView__crime-container {
+  .SuburbQuickView__line {
+    flex-direction: column;
+  }
+
+  .SuburbQuickView__stats-container {
     margin-top: 0;
     padding-left: 10px;
     box-sizing: border-box;
@@ -117,117 +170,301 @@
   display: none;
 }
 
+/* Floating colour key, bottom-left above the Layer button (.LayerSwitch) */
 .Legend {
   position: absolute;
-  bottom: 20px; left: 10px;
-  z-index: 1000;
-}
-
-.Legend__open-btn {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 35px; height: 35px;
-  background-color: white;
-  border: none;
-  border-radius: 2px;
-  box-shadow: 0 1px 5px rgba(0,0,0, 0.65);
-  font-size: 20px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.Legend__el--hidden {
-  display: none;
-}
-
-.Legend__close-btn {
-  position: absolute;
-  top: 6px; right: 6px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 16px; height: 16px;
-  background-color: var(--primary-red-color);
-  border-radius: 2px;
-  color: white;
-  padding: 0px;
-  border: none;
-  cursor: pointer;
-}
-
-.Legend__content {
-  position: relative;
-  width: 160px;
-  background-color: white;
-  border-radius: 2px;
-  box-shadow: 0 1px 5px rgba(0,0,0, 0.65);
-  padding: 6px;
+  bottom: 62px; left: 10px;
+  z-index: 1001;
+  width: 290px;
+  max-width: calc(100vw - 20px);
   font-size: 12px;
 }
 
+/* Collapsed: just the header, sized to its content */
+.Legend--collapsed {
+  width: auto;
+}
+
+.Legend__card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 82px);
+  max-height: calc(100dvh - 82px); /* the visible height on mobile, without the browser's toolbars */
+  background-color: white;
+  border-radius: 2px; /* square like the Layer button (.btn) */
+  box-shadow: 0 1px 5px rgba(0,0,0, 0.65);
+  padding: 0 10px;
+}
+
+.Legend__sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.Legend__header {
+  display: flex;
+  height: 35px; /* same as the Layer button (.btn) */
+  flex-shrink: 0; /* stays in view, only the body scrolls */
+  align-items: center;
+  gap: 6px;
+}
+
+.Legend__toggle-btn {
+  display: flex;
+  align-self: stretch; /* the whole bar height is clickable */
+  flex-grow: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
 .Legend__title {
-  font-size: inherit;
+  font-size: 16px;
   font-weight: bold;
-  margin: 0 0 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.Legend__layer-name {
+  font-weight: normal;
+  color: #555;
+}
+
+.Legend__chevron {
+  flex-shrink: 0;
+  margin-left: auto;
+  color: #555;
+  transform: rotate(180deg);
+  transition: transform 0.15s;
+}
+
+.Legend--collapsed .Legend__chevron {
+  transform: none;
+}
+
+.Legend__info-btn {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: center;
+  align-items: center;
+  width: 26px; height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 2px;
+  background: none;
+  color: #333;
+  cursor: pointer;
+}
+
+.Legend__info-btn:hover {
+  background-color: #f0f0f0;
+}
+
+.Legend__body {
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: 10px;
+}
+
+.Legend--collapsed .Legend__body {
+  display: none;
+}
+
+/* Swatches: drawn like the map, the band colour at the map's fill opacity over a land-coloured base */
+.Legend__swatch {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  height: 18px;
+  border: 1px solid rgba(0,0,0, 0.12);
+  background-color: #f2efe9;
+  overflow: hidden;
+}
+
+.Legend__swatch-fill {
+  position: absolute;
+  inset: 0;
+  opacity: 0.6; /* fillOpacity in MapView.styleSuburb() */
+}
+
+.Legend__scale {
+  display: flex;
+  gap: 4px;
+}
+
+.Legend__band {
+  flex: 1 1 0;
+  min-width: 0;
+  text-align: center;
+}
+
+.Legend__band-label {
+  display: block;
+  margin-top: 4px;
+  color: #222;
+  line-height: 1.2;
+  min-height: 1.2em;
+}
+
+.Legend__band-range {
+  display: block;
+  color: #777;
+  font-size: 11px;
+}
+
+.Legend__swatch + .Legend__band-range {
+  margin-top: 4px;
+}
+
+/* "Safest" and "Least safe" above the first and last state */
+.Legend__ends {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  color: #222;
+}
+
+.Legend__ends[hidden] {
+  display: none;
+}
+
+/* Small swatch strip shown in the header only when the key is collapsed */
+.Legend__mini-scale {
+  display: none;
+  gap: 2px;
+}
+
+.Legend--collapsed .Legend__mini-scale {
+  display: flex;
+}
+
+.Legend__swatch--mini {
+  width: 12px; height: 10px;
+}
+
+.Legend__details {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #eee;
 }
 
 .Legend__sub-title {
   font-size: inherit;
-  font-weight: normal;
-  text-decoration: underline;
-  margin: 0;
+  font-weight: bold;
+  margin: 0 0 4px;
 }
 
-.Legend p {
+.Legend__text {
   color: #555;
   margin: 0 0 10px;
+  line-height: 1.4;
 }
 
-.Legend__ranks {
-  margin-bottom: 10px;
-}
-
-.Legend__rank {
-  display: flex;
-  align-items: center ;
-}
-
-.Legend__rank:not(:last-child) {
-  margin-bottom: 5px;
-}
-
-.Legend__rank::before {
-  content: '';
-  box-sizing: border-box;
-  display: inline-block;
-  width: 16px; height: 16px;
-  border: 1px solid #ccc;
-  margin-right: 10px;
-}
-
-.Legend__rank--red::before {
-  border-color: red;
-  background-color: red;
-  opacity: 0.65;
-}
-
-
-:root {
-  --primary-red-color: #e84917;
-}
-
-html,
-body {
-  width: 100%; height: 100%;
-  margin: 0;
+.Legend__sources {
+  list-style: none;
   padding: 0;
-  font-family: 'Roboto', sans-serif;
-}
-h1, h2, h3, h4, h5, h6 {
   margin: 0;
 }
-.map { 
-  width: 100%; height: 100%;
+
+.Legend__sources li:not(:last-child) {
+  margin-bottom: 4px;
 }
 
+.Legend__sources,
+.Legend__sources a {
+  color: #555;
+}
+
+@media (max-width: 768px) {
+  .Legend:not(.Legend--collapsed) {
+    width: 260px;
+  }
+}
+
+/* Phones in landscape: little height, so the key is wider and tighter. The site's search bar
+   (SuburbSearch, ~60px) sits over the top-left of the full-screen map, so the key stops below it. */
+@media (max-height: 500px) and (pointer: coarse) {
+  .Legend:not(.Legend--collapsed) {
+    width: 340px;
+  }
+
+  .Legend__card {
+    max-height: calc(100vh - 62px - 70px);
+    max-height: calc(100dvh - 62px - 70px);
+  }
+
+  .Legend__body {
+    padding-bottom: 6px;
+  }
+
+  .Legend__details {
+    margin-top: 6px;
+    padding-top: 6px;
+  }
+}
+
+.LayerSwitch {
+  position: absolute;
+  bottom: 20px; left: 10px;
+  z-index: 1002; /* its menu opens upwards, over the legend */
+}
+
+.LayerSwitch__toggle-btn {
+  font-size: 16px;
+}
+
+.LayerSwitch__toggle-val {
+  text-transform: capitalize;
+  display: inline-block;
+  margin-left: 5px;
+}
+
+.LayerSwitch__toggle-icon {
+  margin-right: 5px;
+}
+
+.LayerSwitch__option-box {
+  display: none;
+  position: absolute;
+  bottom: calc(100% + 5px); left: 0;
+  width: 200px;
+  font-size: 16px;
+}
+
+.LayerSwitch--active .LayerSwitch__option-box {
+  display: block;
+}
+
+.LayerSwitch__option-btn {
+  display: flex;
+  width: 100%; height: 25px;
+  justify-content: flex-start;
+  align-items: center;
+  padding: 0 10px;
+  border: none;
+  background-color: transparent;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.LayerSwitch__option-btn:not(:last-child) {
+  border-bottom: 1px solid #ccc;
+}
+
+.LayerSwitch__option-btn--active {
+  background-color: var(--primary-red-color);
+  color: white;
+  font-weight: bold;
+}

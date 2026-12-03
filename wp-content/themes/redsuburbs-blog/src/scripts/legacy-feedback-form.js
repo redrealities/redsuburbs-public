@@ -56,12 +56,13 @@
   let asked = false;
   const featureName = 'feedbackFeatureName' in window ? window.feedbackFeatureName : 'Red Suburbs';
 
-  // Asking after usage for 15 minutes
+  // Asking after usage for 45 seconds
   setTimeout(() => {
     if(asked) return;
     asked = true;
     askFeedback(featureName);
-  }, 15*1000);
+  }, 45*1000); 
+
   // Or after scrolled to the bottom of the page
   window.addEventListener('scroll', () => {
     if(window.scrollY + window.innerHeight < document.body.scrollHeight - 400) return;
